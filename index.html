@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vietnam Trip · March 5–15, 2027</title>
+<style>
+  :root {
+    --paper: #faf6ee;
+    --card: #ffffff;
+    --ink: #1f2a24;
+    --muted: #6b7570;
+    --line: #e6dfd0;
+    --accent: #c8102e;
+    --gold: #e0a526;
+    --leg-home: #7a8580;
+    --leg-hcm: #d9534f;
+    --leg-pq: #1f8fb3;
+    --leg-dn: #d98a1f;
+    --leg-hn: #2e7d4f;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  a { color: inherit; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #14532d 0%, #1f6f48 55%, #c8102e 140%);
+    color: #fff; padding: 40px 20px 28px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header .eyebrow { letter-spacing: .14em; text-transform: uppercase; font-size: 12px; opacity: .8; }
+  header h1 { font-size: clamp(30px, 5vw, 46px); margin: 6px 0 8px; }
+  header p { margin: 0; opacity: .9; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .stat { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+          border-radius: 10px; padding: 8px 14px; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { font-size: 12px; opacity: .85; }
+  #countdown b { color: #ffe08a; }
+
+  nav.tabs {
+    position: sticky; top: 0; z-index: 10; background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.tabs .wrap { display: flex; gap: 4px; padding: 0 12px; overflow-x: auto; }
+  nav.tabs button {
+    background: none; border: 0; padding: 14px 14px 12px; color: var(--muted);
+    border-bottom: 3px solid transparent; white-space: nowrap;
+  }
+  nav.tabs button.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+
+  main { padding: 24px 16px 60px; }
+  section.view { display: none; }
+  section.view.active { display: block; }
+
+  /* Itinerary layout */
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .side { position: static !important; order: 2; }
+    .side .panel { max-width: 360px; margin: 0 auto; }
+  }
+  .side { position: sticky; top: 64px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .panel h3 { font-size: 16px; margin-bottom: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+    padding: 5px 12px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .toolbar .right { display: flex; gap: 8px; }
+  .btn { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 6px 12px; font-size: 13px; }
+  .btn:hover { border-color: var(--ink); }
+
+  /* Map */
+  svg.map { width: 100%; height: auto; display: block; }
+  .map .city { cursor: pointer; }
+  .map .city circle { transition: r .15s; }
+  .map .city:hover circle.main { r: 9; }
+  .map text { font-size: 11px; fill: var(--ink); }
+  .map .route-flight { fill: none; stroke-width: 2; stroke-dasharray: 5 4; opacity: .75; }
+  .map .route-road { fill: none; stroke-width: 2.5; opacity: .8; }
+  .map .num { font-size: 9px; fill: #fff; font-weight: 700; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 22px; border-top: 2px dashed var(--muted); vertical-align: middle; margin-right: 4px; }
+  .legend i.road { border-top-style: solid; }
+
+  /* Day cards */
+  .day {
+    background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--leg);
+    border-radius: var(--radius); margin-bottom: 14px; overflow: hidden;
+  }
+  .day.today { box-shadow: 0 0 0 3px var(--gold); }
+  .day-head { display: flex; gap: 14px; align-items: center; padding: 14px 16px; cursor: pointer; user-select: none; }
+  .day-num {
+    flex: 0 0 52px; height: 52px; border-radius: 12px; background: var(--leg); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;
+  }
+  .day-num small { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; opacity: .9; }
+  .day-num b { font-size: 20px; }
+  .day-title { flex: 1; min-width: 0; }
+  .day-title h2 { font-size: 18px; }
+  .day-title .meta { font-size: 13px; color: var(--muted); }
+  .progress { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .chev { transition: transform .2s; color: var(--muted); }
+  .day.open .chev { transform: rotate(90deg); }
+  .day-body { display: none; padding: 0 16px 16px 82px; }
+  @media (max-width: 560px) { .day-body { padding-left: 16px; } }
+  .day.open .day-body { display: block; }
+
+  ol.items { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+  ol.items li { position: relative; padding: 6px 0 10px 18px; }
+  ol.items li::before {
+    content: ""; position: absolute; left: -7px; top: 12px; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--card); border: 2px solid var(--leg);
+  }
+  ol.items li.done::before { background: var(--leg); }
+  ol.items li.done .what { text-decoration: line-through; color: var(--muted); }
+  .item-row { display: flex; gap: 10px; align-items: baseline; }
+  .time { flex: 0 0 82px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+  .what { font-weight: 500; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #f1ece1; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+  .tag.flight { background: #e6f1f8; color: #1f6f95; }
+  .tag.show { background: #fbeedb; color: #9a5d00; }
+  .tag.food { background: #fde8e8; color: #a3262c; }
+  .note { font-size: 13px; color: var(--muted); margin: 2px 0 0 92px; }
+  @media (max-width: 560px) { .time { flex-basis: 70px; } .note { margin-left: 80px; } }
+  .item-row input { margin: 0; accent-color: var(--leg); }
+
+  .tips { margin-top: 10px; background: #fff8e6; border: 1px solid #f1e0b0; border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .tips b { display: block; margin-bottom: 2px; }
+  .tips ul { margin: 4px 0 0; padding-left: 18px; }
+  .stay { margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+  /* Flights, checklist, info */
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: top; }
+  th { background: #f4efe4; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  .status { font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+  .status.ok { background: #e3f4e9; color: #1e6b3d; }
+  .status.todo { background: #fdeaea; color: #a3262c; }
+  .table-wrap { overflow-x: auto; }
+
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .check-group h3 { font-size: 16px; margin-bottom: 8px; }
+  .check { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); align-items: flex-start; }
+  .check:last-child { border-bottom: 0; }
+  .check input { margin-top: 4px; accent-color: var(--accent); }
+  .check.done span { text-decoration: line-through; color: var(--muted); }
+  .check small { display: block; color: var(--muted); }
+  .bar { height: 8px; background: #eee6d6; border-radius: 99px; overflow: hidden; margin: 6px 0 16px; }
+  .bar div { height: 100%; background: var(--accent); transition: width .3s; }
+
+  .weather { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .wcard { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--leg); border-radius: var(--radius); padding: 14px; }
+  .wcard .temp { font-size: 24px; font-family: Georgia, serif; }
+  .wcard p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .section-title { margin: 28px 0 12px; font-size: 22px; }
+  .section-title:first-child { margin-top: 0; }
+  .fine { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  @media print {
+    nav.tabs, .toolbar, .side, .chips { display: none !important; }
+    section.view { display: block !important; }
+    .layout { display: block; }
+    .day-body { display: block !important; }
+    .day { break-inside: avoid; }
+    header { background: none; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Bengaluru → Vietnam → Bengaluru</div>
+    <h1>Vietnam, South to North</h1>
+    <p>Ho Chi Minh City · Mekong Delta · Phu Quoc · Da Nang · Hoi An · Ha Long Bay · Hanoi</p>
+    <div class="stats">
+      <div class="stat" id="countdown"><b>–</b><span>until take-off</span></div>
+      <div class="stat"><b>11</b><span>days · Mar 5–15, 2027</span></div>
+      <div class="stat"><b>5</b><span>flights (2 international)</span></div>
+      <div class="stat"><b>9</b><span>nights incl. 1 on a cruise</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button data-view="itinerary" class="active">Itinerary</button>
+    <button data-view="flights">Flights</button>
+    <button data-view="checklist">Booking checklist</button>
+    <button data-view="info">Weather &amp; packing</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ITINERARY -->
+  <section class="view active" id="view-itinerary">
+    <div class="layout">
+      <aside class="side">
+        <div class="panel">
+          <h3>Route</h3>
+          <svg class="map" id="map" viewBox="0 0 300 500" role="img" aria-label="Trip route map"></svg>
+          <div class="legend"><span><i></i>flight</span><span><i class="road"></i>road</span></div>
+          <p class="fine">Click a city to show only its days.</p>
+        </div>
+      </aside>
+      <div>
+        <div class="chips" id="chips"></div>
+        <div class="toolbar">
+          <span id="overall" class="fine" style="margin:0"></span>
+          <div class="right">
+            <button class="btn" id="expand">Expand all</button>
+            <button class="btn" id="collapse">Collapse all</button>
+            <button class="btn" onclick="window.print()">Print</button>
+          </div>
+        </div>
+        <div id="days"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLIGHTS -->
+  <section class="view" id="view-flights">
+    <h2 class="section-title">Flights</h2>
+    <div class="table-wrap"><table id="flights-table"></table></div>
+    <p class="fine">Mark a flight as booked in the Booking checklist and it updates here. Times for domestic flights are targets, not booked yet. Add checked baggage to every VietJet fare: the basic fare covers 7 kg cabin only.</p>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section class="view" id="view-checklist">
+    <h2 class="section-title">Booking checklist</h2>
+    <div id="check-summary" class="fine" style="font-size:14px"></div>
+    <div class="bar"><div id="check-bar"></div></div>
+    <div class="grid2" id="checklist"></div>
+    <p class="fine">Ticks are saved in this browser only.</p>
+  </section>
+
+  <!-- INFO -->
+  <section class="view" id="view-info">
+    <h2 class="section-title">Typical March weather</h2>
+    <div class="weather" id="weather"></div>
+    <p class="fine">Typical daytime highs / night lows for early-to-mid March. Check a forecast a week before.</p>
+    <h2 class="section-title">Packing</h2>
+    <div class="grid2" id="packing"></div>
+    <h2 class="section-title">Good to know</h2>
+    <div class="panel">
+      <ul style="margin:0;padding-left:18px">
+        <li>Vietnam is <b>1 h 30 min ahead</b> of India (IST + 1:30).</li>
+        <li>Currency is the Vietnamese đồng (VND). Carry some cash for markets, street food and tips; cards work in malls and most hotels.</li>
+        <li>Use <b>Grab</b> for taxis and bikes in every city; agree prices before any other taxi.</li>
+        <li>Indian passport holders need an <b>e-visa</b>: apply only on the official government portal, and carry a printout.</li>
+        <li>Dress code: shoulders and knees covered for temples and some museums.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+const LEGS = {
+  home: { name: "Travel",              color: "var(--leg-home)" },
+  hcm:  { name: "Ho Chi Minh City",    color: "var(--leg-hcm)" },
+  pq:   { name: "Phu Quoc",            color: "var(--leg-pq)" },
+  dn:   { name: "Da Nang & Hoi An",    color: "var(--leg-dn)" },
+  hn:   { name: "Hanoi & Ha Long",     color: "var(--leg-hn)" },
+};
+
+// type: flight | sight | food | show | move | rest
+const DAYS = [
+  { n: 0, date: "2027-03-05", leg: "home", title: "Fly to Ho Chi Minh City",
+    items: [
+      { t: "20:00", what: "Reach Bengaluru airport (international)", type: "move", note: "3 h before departure. Carry e-visa printout, passport, some VND/USD." },
+      { t: "23:05", what: "VietJet VJ1802 · Bengaluru → Ho Chi Minh City", type: "flight", note: "Overnight flight, lands 06:00 local time." },
+    ],
+    stay: "On the plane" },
+
+  { n: 1, date: "2027-03-06", leg: "hcm", title: "Arrive & explore District 1",
+    items: [
+      { t: "06:00", what: "Land at Tan Son Nhat (SGN)", type: "flight" },
+      { t: "06:00–09:00", what: "Immigration, eSIM/SIM, Grab to the hotel", type: "move", note: "Ask the hotel for early check-in or a bag drop." },
+      { t: "09:00–12:30", what: "Rest and freshen up", type: "rest" },
+      { t: "13:00", what: "Saigon Central Post Office & Notre-Dame Cathedral (outside)", type: "sight" },
+      { t: "14:30", what: "War Remnants Museum", type: "sight", note: "Allow about 2 hours. Check closing time on the day." },
+      { t: "19:00", what: "Hop-on hop-off night bus tour", type: "show", note: "Then a walk on Nguyen Hue walking street." },
+    ],
+    tips: ["After a red-eye flight, keep the morning easy.", "Saturday evening: Nguyen Hue is lively with families and street performers."],
+    stay: "Ho Chi Minh City · District 1 (night 1 of 2)" },
+
+  { n: 2, date: "2027-03-07", leg: "hcm", title: "Mekong Delta day trip",
+    items: [
+      { t: "07:30", what: "Mekong Delta tour pickup (My Tho / Ben Tre)", type: "move", note: "About 2 hours each way by road." },
+      { t: "10:00", what: "Boat on the Mekong, coconut candy workshop, honey farm", type: "sight" },
+      { t: "12:30", what: "Lunch with elephant-ear fish and local fruit", type: "food" },
+      { t: "14:00", what: "Rowing sampan through the narrow canals, folk music", type: "sight" },
+      { t: "17:30", what: "Back in the city", type: "move" },
+      { t: "19:30", what: "Bui Vien Walking Street", type: "food", note: "Keep it short: pack tonight for the Phu Quoc flight." },
+    ],
+    stay: "Ho Chi Minh City · District 1 (night 2 of 2)" },
+
+  { n: 3, date: "2027-03-08", leg: "pq", title: "Phu Quoc: cable car & Sunset Town",
+    items: [
+      { t: "07:00", what: "Check out, Grab to SGN domestic terminal", type: "move" },
+      { t: "≈09:00", what: "Flight Ho Chi Minh City → Phu Quoc (≈1 h)", type: "flight", note: "Target a 9–10 am flight. Not booked yet." },
+      { t: "12:00", what: "Hotel check-in, lunch", type: "food" },
+      { t: "14:00", what: "Hon Thom cable car (Sun World, An Thoi)", type: "sight", note: "One of the world's longest sea-crossing cable cars." },
+      { t: "17:30", what: "Sunset Town & Kiss Bridge at sunset", type: "sight" },
+      { t: "20:00", what: "Kiss of the Sea show", type: "show", note: "Check show days and buy tickets ahead." },
+    ],
+    tips: ["Everything today is in the south of the island."],
+    stay: "Phu Quoc · near Duong Dong (night 1 of 2)" },
+
+  { n: 4, date: "2027-03-09", leg: "pq", title: "Safari, VinWonders & Grand World",
+    items: [
+      { t: "09:00", what: "Vinpearl Safari", type: "sight", note: "Go early while animals are active. Bus safari + walking zone." },
+      { t: "13:00", what: "Lunch", type: "food" },
+      { t: "14:00", what: "VinWonders theme & water park", type: "sight", note: "Combo ticket with the Safari is cheaper online." },
+      { t: "18:30", what: "Grand World: canals, gondolas, night show", type: "show" },
+    ],
+    tips: ["Everything today is in the north, next to each other: no long drives.", "Carry swimwear, sunscreen and a change of clothes."],
+    stay: "Phu Quoc · near Duong Dong (night 2 of 2)" },
+
+  { n: 5, date: "2027-03-10", leg: "pq", title: "Sao Beach, then fly to Da Nang",
+    items: [
+      { t: "08:00", what: "Check out, store luggage", type: "move" },
+      { t: "08:30", what: "Sao Beach (Bai Sao)", type: "sight", note: "White sand, calm water. Lunch at a beach shack." },
+      { t: "15:00", what: "Back to collect luggage", type: "move" },
+      { t: "16:30", what: "Duong Dong night market: early dinner", type: "food", note: "Only if the flight time allows. Skip if tight." },
+      { t: "evening", what: "Flight Phu Quoc → Da Nang", type: "flight", note: "Few direct flights a day: book this one first." },
+    ],
+    stay: "Da Nang (night 1 of 2)" },
+
+  { n: 6, date: "2027-03-11", leg: "dn", title: "Ba Na Hills & Dragon Bridge",
+    items: [
+      { t: "07:30", what: "Leave for Ba Na Hills (≈1 h)", type: "move" },
+      { t: "08:30", what: "Cable car, Golden Bridge, French Village, Fantasy Park", type: "sight", note: "Golden Bridge is best early, before the crowds and fog." },
+      { t: "17:00", what: "Back to Da Nang", type: "move" },
+      { t: "20:00", what: "Dragon Bridge & Han River promenade", type: "sight", note: "Lit up nightly. The fire/water show runs only Sat–Sun at 21:00, so not tonight." },
+    ],
+    tips: ["Ba Na Hills is much cooler than the coast: bring a light jacket."],
+    stay: "Da Nang (night 2 of 2)" },
+
+  { n: 7, date: "2027-03-12", leg: "dn", title: "Coconut forest & Hoi An, fly to Hanoi",
+    items: [
+      { t: "07:30", what: "Check out, take luggage in the car", type: "move" },
+      { t: "08:30", what: "Basket-boat ride, Cam Thanh coconut forest", type: "sight" },
+      { t: "11:00", what: "Hoi An Ancient Town: Japanese Covered Bridge, old houses", type: "sight", note: "Old-town ticket covers several heritage sites." },
+      { t: "12:30", what: "Lunch: cao lầu, white rose dumplings, bánh mì", type: "food" },
+      { t: "17:30", what: "Lantern boat on the Thu Bon river", type: "show" },
+      { t: "19:30", what: "Drive to Da Nang airport (≈45 min)", type: "move" },
+      { t: "≈21:30", what: "Flight Da Nang → Hanoi (≈1 h 20 min)", type: "flight", note: "Target a late flight. Not booked yet." },
+    ],
+    stay: "Hanoi · Old Quarter (1 night)" },
+
+  { n: 8, date: "2027-03-13", leg: "hn", title: "Ha Long Bay cruise",
+    items: [
+      { t: "08:00", what: "Cruise shuttle pickup in Hanoi (≈2.5–3 h)", type: "move" },
+      { t: "12:00", what: "Board, lunch on deck", type: "food" },
+      { t: "afternoon", what: "Kayaking, caves, swimming", type: "sight" },
+      { t: "evening", what: "Sunset on deck, dinner on board", type: "food" },
+    ],
+    tips: ["March can be misty in the bay: views are moody rather than clear.", "Leave the big bags at the Hanoi hotel if they'll store them; take an overnight bag."],
+    stay: "On the cruise" },
+
+  { n: 9, date: "2027-03-14", leg: "hn", title: "Back to Hanoi: Train Street & Old Quarter",
+    items: [
+      { t: "06:30", what: "Morning tai chi / cave visit on the cruise", type: "sight" },
+      { t: "≈11:00", what: "Disembark, shuttle to Hanoi", type: "move" },
+      { t: "15:00", what: "Check in", type: "rest" },
+      { t: "16:00", what: "Hanoi Train Street", type: "sight", note: "Check train times and sit in a café. Access is sometimes restricted." },
+      { t: "18:00", what: "Hoan Kiem Lake & Old Quarter walking street", type: "sight", note: "Sunday: the area around the lake is car-free in the evening." },
+      { t: "19:30", what: "Dinner: phở or bún chả, egg coffee", type: "food" },
+      { t: "21:30", what: "Pack and sleep early", type: "rest" },
+    ],
+    stay: "Hanoi · Old Quarter (1 night)" },
+
+  { n: 10, date: "2027-03-15", leg: "home", title: "Fly home",
+    items: [
+      { t: "04:00", what: "Leave for Noi Bai airport (≈45 min)", type: "move" },
+      { t: "06:55", what: "Flight Hanoi → Bengaluru", type: "flight" },
+      { t: "10:30", what: "Land in Bengaluru (IST)", type: "flight" },
+    ],
+    stay: "Home" },
+];
+
+const FLIGHTS = [
+  { id: "f1", date: "Fri, Mar 5",  route: "Bengaluru → Ho Chi Minh City", time: "23:05 → 06:00", carrier: "VietJet VJ1802" },
+  { id: "f2", date: "Mon, Mar 8",  route: "Ho Chi Minh City → Phu Quoc",  time: "≈09:00–10:00 (target)", carrier: "–" },
+  { id: "f3", date: "Wed, Mar 10", route: "Phu Quoc → Da Nang",           time: "evening (target)", carrier: "–" },
+  { id: "f4", date: "Fri, Mar 12", route: "Da Nang → Hanoi",              time: "≈21:30 (target)", carrier: "–" },
+  { id: "f5", date: "Mon, Mar 15", route: "Hanoi → Bengaluru",            time: "06:55 → 10:30", carrier: "–" },
+];
+
+const CHECKLIST = [
+  { group: "Documents & money", items: [
+    { id: "visa", text: "Vietnam e-visa for everyone", sub: "Official government portal only. Print copies." },
+    { id: "insurance", text: "Travel insurance" },
+    { id: "forex", text: "VND cash / forex card" },
+    { id: "esim", text: "eSIM or local SIM plan" },
+  ]},
+  { group: "Flights", items: [
+    { id: "f1", text: "Bengaluru → Ho Chi Minh City (VJ1802)" },
+    { id: "f3", text: "Phu Quoc → Da Nang", sub: "Few direct flights: book first." },
+    { id: "f2", text: "Ho Chi Minh City → Phu Quoc (morning)" },
+    { id: "f4", text: "Da Nang → Hanoi (late evening)" },
+    { id: "f5", text: "Hanoi → Bengaluru (06:55)" },
+    { id: "bags", text: "Checked baggage added on every VietJet flight" },
+  ]},
+  { group: "Hotels", items: [
+    { id: "h-hcm", text: "Ho Chi Minh City · 2 nights (Mar 6–8)", sub: "Ask for early check-in on Mar 6." },
+    { id: "h-pq", text: "Phu Quoc · 2 nights (Mar 8–10)", sub: "Duong Dong is central for north and south." },
+    { id: "h-dn", text: "Da Nang · 2 nights (Mar 10–12)" },
+    { id: "h-hn1", text: "Hanoi · 1 night (Mar 12–13)", sub: "Late arrival: tell the hotel." },
+    { id: "h-hn2", text: "Hanoi · 1 night (Mar 14–15)", sub: "Ideally the same hotel, so bags can stay." },
+  ]},
+  { group: "Tours & tickets", items: [
+    { id: "mekong", text: "Mekong Delta day tour (Mar 7)" },
+    { id: "honthom", text: "Hon Thom cable car (Mar 8)" },
+    { id: "kiss", text: "Kiss of the Sea show (Mar 8)" },
+    { id: "vin", text: "Vinpearl Safari + VinWonders combo (Mar 9)" },
+    { id: "bana", text: "Ba Na Hills ticket (Mar 11)" },
+    { id: "cruise", text: "Ha Long Bay overnight cruise with shuttle (Mar 13–14)" },
+  ]},
+];
+
+const WEATHER = [
+  { leg: "hcm", place: "Ho Chi Minh City", temp: "33° / 24°", text: "Dry season. Hot and sunny, little rain." },
+  { leg: "pq",  place: "Phu Quoc",         temp: "32° / 25°", text: "Best time of year: calm sea, clear water." },
+  { leg: "dn",  place: "Da Nang & Hoi An", temp: "26° / 20°", text: "Pleasant. Ba Na Hills is around 15–18° and often foggy." },
+  { leg: "hn",  place: "Hanoi & Ha Long",  temp: "22° / 17°", text: "Mild, humid, misty. Light drizzle possible." },
+];
+
+const PACKING = [
+  { group: "Clothes", items: ["Light cotton clothes for the south", "Swimwear (Phu Quoc, cruise)", "Light jacket for Ba Na Hills and Hanoi", "Clothes covering shoulders and knees for temples", "Comfortable walking shoes + sandals"] },
+  { group: "Essentials", items: ["Sunscreen, sunglasses, hat", "Mosquito repellent", "Universal adapter (Vietnam uses types A, C)", "Power bank", "Small dry bag for boats and kayaking", "Basic medicines"] },
+];
+
+// ---------- state ----------
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); },
+};
+let done = store.get("vt-done", {});        // itinerary items
+let checks = store.get("vt-checks", {});    // booking checklist
+let filter = "all";
+
+const fmtDate = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------- tabs ----------
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "view-" + b.dataset.view));
+}));
+
+// ---------- countdown ----------
+function countdown() {
+  const dep = new Date("2027-03-05T23:05:00+05:30");
+  const ret = new Date("2027-03-15T10:30:00+05:30");
+  const now = new Date();
+  const el = document.getElementById("countdown");
+  if (now < dep) {
+    const d = Math.floor((dep - now) / 864e5);
+    const h = Math.floor((dep - now) / 36e5) % 24;
+    el.innerHTML = `<b>${d} days ${h} h</b><span>until take-off</span>`;
+  } else if (now < ret) {
+    el.innerHTML = `<b>On the trip!</b><span>enjoy Vietnam</span>`;
+  } else {
+    el.innerHTML = `<b>Trip done</b><span>welcome home</span>`;
+  }
+}
+
+// ---------- chips ----------
+function renderChips() {
+  const legs = ["all", ...Object.keys(LEGS)];
+  document.getElementById("chips").innerHTML = legs.map(k => {
+    const label = k === "all" ? "All days" : LEGS[k].name;
+    const dot = k === "all" ? "" : `<span class="dot" style="background:${LEGS[k].color}"></span>`;
+    return `<button class="chip ${filter === k ? "active" : ""}" data-leg="${k}">${dot}${label}</button>`;
+  }).join("");
+  document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => setFilter(c.dataset.leg)));
+}
+function setFilter(k) { filter = k; renderChips(); renderDays(); }
+
+// ---------- days ----------
+function todayIso() {
+  const d = new Date(); // local date of whoever is viewing
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function renderDays() {
+  const today = todayIso();
+  const open = new Set([...document.querySelectorAll(".day.open")].map(e => e.dataset.n));
+  const html = DAYS.filter(d => filter === "all" || d.leg === filter).map(d => {
+    const leg = LEGS[d.leg];
+    const total = d.items.length;
+    const doneCount = d.items.filter((_, i) => done[`${d.n}-${i}`]).length;
+    const isOpen = open.has(String(d.n)) || (open.size === 0 && (d.date === today || (filter !== "all")));
+    return `
+      <article class="day ${isOpen ? "open" : ""} ${d.date === today ? "today" : ""}" data-n="${d.n}" style="--leg:${leg.color}">
+        <div class="day-head">
+          <div class="day-num"><small>Day</small><b>${d.n}</b></div>
+          <div class="day-title">
+            <h2>${esc(d.title)}</h2>
+            <div class="meta">${fmtDate(d.date)} · ${leg.name}</div>
+          </div>
+          <span class="progress">${doneCount}/${total}</span>
+          <span class="chev">▶</span>
+        </div>
+        <div class="day-body">
+          <ol class="items">
+            ${d.items.map((it, i) => {
+              const key = `${d.n}-${i}`;
+              const tag = { flight: "flight", show: "evening", food: "food" }[it.type];
+              return `<li class="${done[key] ? "done" : ""}">
+                <label class="item-row">
+                  <input type="checkbox" data-key="${key}" ${done[key] ? "checked" : ""}>
+                  <span class="time">${esc(it.t)}</span>
+                  <span class="what">${esc(it.what)}${tag ? `<span class="tag ${it.type}">${tag}</span>` : ""}</span>
+                </label>
+                ${it.note ? `<div class="note">${esc(it.note)}</div>` : ""}
+              </li>`;
+            }).join("")}
+          </ol>
+          ${d.tips ? `<div class="tips"><b>Tips</b><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+          <div class="stay">🛏 ${esc(d.stay)}</div>
+        </div>
+      </article>`;
+  }).join("");
+  document.getElementById("days").innerHTML = html;
+
+  document.querySelectorAll(".day-head").forEach(h => h.addEventListener("click", () => h.parentElement.classList.toggle("open")));
+  document.querySelectorAll(".items input").forEach(cb => cb.addEventListener("change", () => {
+    done[cb.dataset.key] = cb.checked; store.set("vt-done", done);
+    renderDays();
+  }));
+
+  const all = DAYS.reduce((a, d) => a + d.items.length, 0);
+  const did = Object.values(done).filter(Boolean).length;
+  document.getElementById("overall").textContent = `${did} of ${all} activities ticked off`;
+}
+document.getElementById("expand").onclick = () => document.querySelectorAll(".day").forEach(d => d.classList.add("open"));
+document.getElementById("collapse").onclick = () => document.querySelectorAll(".day").forEach(d => d.classList.remove("open"));
+
+// ---------- map ----------
+function renderMap() {
+  const P = (lat, lon) => [((lon - 102.5) / 7) * 240 + 30, ((23 - lat) / 14.5) * 470 + 15];
+  const C = {
+    hn:  { name: "Hanoi",            p: P(21.03, 105.85), leg: "hn", days: "8–10", lx: -8, anchor: "end" },
+    hl:  { name: "Ha Long Bay",      p: P(20.95, 107.08), leg: "hn", days: "8–9",  lx: 10, anchor: "start" },
+    dn:  { name: "Da Nang",          p: P(16.05, 108.20), leg: "dn", days: "6–7",  lx: -10, anchor: "end" },
+    ha:  { name: "Hoi An",           p: P(15.70, 108.33), leg: "dn", days: "7",    lx: 10, anchor: "start" },
+    hcm: { name: "Ho Chi Minh City", p: P(10.78, 106.70), leg: "hcm", days: "1–2", lx: 10, anchor: "start" },
+    pq:  { name: "Phu Quoc",         p: P(10.22, 103.96), leg: "pq", days: "3–5",  lx: 0, anchor: "middle", ly: 22 },
+  };
+  const col = k => getComputedStyle(document.documentElement).getPropertyValue(`--leg-${LEGS[k] ? k : "home"}`).trim();
+  const arc = (a, b, bend) => {
+    const [x1, y1] = a, [x2, y2] = b;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    const cx = mx - dy / len * bend, cy = my + dx / len * bend;
+    return `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`;
+  };
+  const blrIn = [8, 470], blrOut = [8, 120];
+  const routes = [
+    { d: arc(blrIn, C.hcm.p, -30), kind: "flight", leg: "hcm" },
+    { d: arc(C.hcm.p, C.pq.p, 25), kind: "flight", leg: "pq" },
+    { d: arc(C.pq.p, C.dn.p, -40), kind: "flight", leg: "dn" },
+    { d: `M${C.dn.p} L${C.ha.p}`, kind: "road", leg: "dn" },
+    { d: arc(C.dn.p, C.hn.p, 30), kind: "flight", leg: "hn" },
+    { d: arc(C.hn.p, C.hl.p, -10), kind: "road", leg: "hn" },
+    { d: arc(C.hn.p, blrOut, 15), kind: "flight", leg: "home" },
+  ];
+  const map = document.getElementById("map");
+  map.innerHTML = `
+    <rect x="0" y="0" width="300" height="500" rx="10" fill="#eef5f2"/>
+    <text x="10" y="490" fill="#6b7570" font-size="10">← from Bengaluru</text>
+    <text x="10" y="112" fill="#6b7570" font-size="10">← to Bengaluru</text>
+    ${routes.map(r => `<path class="route-${r.kind}" d="${r.d}" stroke="${col(r.leg)}"/>`).join("")}
+    ${Object.entries(C).map(([k, c]) => `
+      <g class="city" data-leg="${c.leg}">
+        <title>${c.name} · Day ${c.days}</title>
+        <circle class="main" cx="${c.p[0]}" cy="${c.p[1]}" r="7" fill="${col(c.leg)}" stroke="#fff" stroke-width="2"/>
+        <text x="${c.p[0] + (c.lx || 0)}" y="${c.p[1] + (c.ly || 4)}" text-anchor="${c.anchor}">${c.name}</text>
+        <text x="${c.p[0] + (c.lx || 0)}" y="${c.p[1] + (c.ly || 4) + 12}" text-anchor="${c.anchor}" fill="#6b7570" style="font-size:9.5px;fill:#6b7570">Day ${c.days}</text>
+      </g>`).join("")}`;
+  map.querySelectorAll(".city").forEach(g => g.addEventListener("click", () => {
+    setFilter(filter === g.dataset.leg ? "all" : g.dataset.leg);
+    document.getElementById("chips").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }));
+}
+
+// ---------- flights ----------
+function renderFlights() {
+  document.getElementById("flights-table").innerHTML = `
+    <tr><th>Date</th><th>Route</th><th>Time (local)</th><th>Carrier</th><th>Status</th></tr>
+    ${FLIGHTS.map(f => `<tr>
+      <td>${f.date}</td><td>${esc(f.route)}</td><td>${esc(f.time)}</td><td>${esc(f.carrier)}</td>
+      <td><span class="status ${checks[f.id] ? "ok" : "todo"}">${checks[f.id] ? "Booked" : "To book"}</span></td>
+    </tr>`).join("")}`;
+}
+
+// ---------- checklist ----------
+function renderChecklist() {
+  const all = CHECKLIST.flatMap(g => g.items);
+  const did = all.filter(i => checks[i.id]).length;
+  document.getElementById("check-summary").textContent = `${did} of ${all.length} booked`;
+  document.getElementById("check-bar").style.width = (did / all.length * 100) + "%";
+  document.getElementById("checklist").innerHTML = CHECKLIST.map(g => `
+    <div class="panel check-group"><h3>${g.group}</h3>
+      ${g.items.map(i => `<label class="check ${checks[i.id] ? "done" : ""}">
+        <input type="checkbox" data-id="${i.id}" ${checks[i.id] ? "checked" : ""}>
+        <span>${esc(i.text)}${i.sub ? `<small>${esc(i.sub)}</small>` : ""}</span>
+      </label>`).join("")}
+    </div>`).join("");
+  document.querySelectorAll("#checklist input").forEach(cb => cb.addEventListener("change", () => {
+    checks[cb.dataset.id] = cb.checked; store.set("vt-checks", checks);
+    renderChecklist(); renderFlights();
+  }));
+}
+
+// ---------- info ----------
+function renderInfo() {
+  document.getElementById("weather").innerHTML = WEATHER.map(w => `
+    <div class="wcard" style="--leg:${LEGS[w.leg].color}">
+      <div style="font-weight:600">${w.place}</div>
+      <div class="temp">${w.temp}</div><p>${w.text}</p>
+    </div>`).join("");
+  document.getElementById("packing").innerHTML = PACKING.map(p => `
+    <div class="panel"><h3>${p.group}</h3>
+      <ul style="margin:0;padding-left:18px">${p.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+    </div>`).join("");
+}
+
+countdown(); setInterval(countdown, 60000);
+renderChips(); renderDays(); renderMap(); renderFlights(); renderChecklist(); renderInfo();
+</script>
+</body>
+</html>
