@@ -213,7 +213,7 @@
     <p>Ho Chi Minh City · Mekong Delta · Phu Quoc · Da Nang · Hoi An · Ha Long Bay · Hanoi</p>
     <div class="stats">
       <div class="stat" id="countdown"><b>–</b><span>until take-off</span></div>
-      <div class="stat"><b>11</b><span>days · Mar 5–15, 2027</span></div>
+      <div class="stat"><b>9</b><span>days in Vietnam · Mar 5–15, 2027</span></div>
       <div class="stat"><b>5</b><span>flights (2 international)</span></div>
       <div class="stat"><b>9</b><span>nights incl. 1 on a cruise</span></div>
     </div>
@@ -318,26 +318,22 @@ const DAYS = [
     stay: "On the plane" },
 
   { n: 1, date: "2027-03-06", leg: "hcm", title: "Arrive & explore District 1",
-    photos: [["postoffice", "Saigon Central Post Office"], ["warmuseum", "War Remnants Museum"], ["nguyenhue", "Nguyen Hue walking street"]],
+    photos: [["postoffice", "Saigon Central Post Office"], ["warmuseum", "War Remnants Museum"]],
     items: [
       { t: "06:00", what: "Land at Tan Son Nhat (SGN)", type: "flight" },
       { t: "06:00–09:00", what: "Immigration, eSIM/SIM, Grab to the hotel", type: "move", note: "Ask the hotel for early check-in or a bag drop." },
       { t: "09:00–12:30", what: "Rest and freshen up", type: "rest" },
       { t: "13:00", what: "Saigon Central Post Office & Notre-Dame Cathedral (outside)", type: "sight" },
       { t: "14:30", what: "War Remnants Museum", type: "sight", note: "Allow about 2 hours. Check closing time on the day." },
-      { t: "19:00", what: "Hop-on hop-off night bus tour", type: "show", note: "Then a walk on Nguyen Hue walking street." },
+      { t: "19:00", what: "Hop-on hop-off night bus tour", type: "show" },
     ],
-    tips: ["After a red-eye flight, keep the morning easy.", "Saturday evening: Nguyen Hue is lively with families and street performers."],
+    tips: ["After a red-eye flight, keep the morning easy."],
     stay: "Ho Chi Minh City · District 1 (night 1 of 2)" },
 
   { n: 2, date: "2027-03-07", leg: "hcm", title: "Mekong Delta day trip",
     photos: [["mekong", "Ham Luong river, Ben Tre · Mekong Delta"], ["buivien", "Bui Vien Walking Street"]],
     items: [
-      { t: "07:30", what: "Mekong Delta tour pickup (My Tho / Ben Tre)", type: "move", note: "About 2 hours each way by road." },
-      { t: "10:00", what: "Boat on the Mekong, coconut candy workshop, honey farm", type: "sight" },
-      { t: "12:30", what: "Lunch with elephant-ear fish and local fruit", type: "food" },
-      { t: "14:00", what: "Rowing sampan through the narrow canals, folk music", type: "sight" },
-      { t: "17:30", what: "Back in the city", type: "move" },
+      { t: "07:30–17:30", what: "Mekong Delta tour", type: "sight", note: "Hotel pickup; about 2 hours each way by road." },
       { t: "19:30", what: "Bui Vien Walking Street", type: "food", note: "Keep it short: pack tonight for the Phu Quoc flight." },
     ],
     stay: "Ho Chi Minh City · District 1 (night 2 of 2)" },
@@ -372,7 +368,6 @@ const DAYS = [
       { t: "08:00", what: "Check out, store luggage", type: "move" },
       { t: "08:30", what: "Sao Beach (Bai Sao)", type: "sight", note: "White sand, calm water. Lunch at a beach shack." },
       { t: "15:00", what: "Back to collect luggage", type: "move" },
-      { t: "16:30", what: "Duong Dong night market: early dinner", type: "food", note: "Only if the flight time allows. Skip if tight." },
       { t: "evening", what: "Flight Phu Quoc → Da Nang", type: "flight", note: "Few direct flights a day: book this one first." },
     ],
     stay: "Da Nang (night 1 of 2)" },
@@ -413,14 +408,13 @@ const DAYS = [
     stay: "On the cruise" },
 
   { n: 9, date: "2027-03-14", leg: "hn", title: "Back to Hanoi: Train Street & Old Quarter",
-    photos: [["trainstreet", "Hanoi Train Street"], ["hoankiem", "Turtle Tower, Hoan Kiem Lake"]],
+    photos: [["trainstreet", "Hanoi Train Street"]],
     items: [
       { t: "06:30", what: "Morning tai chi / cave visit on the cruise", type: "sight" },
       { t: "≈11:00", what: "Disembark, shuttle to Hanoi", type: "move" },
       { t: "15:00", what: "Check in", type: "rest" },
       { t: "16:00", what: "Hanoi Train Street", type: "sight", note: "Check train times and sit in a café. Access is sometimes restricted." },
-      { t: "18:00", what: "Hoan Kiem Lake & Old Quarter walking street", type: "sight", note: "Sunday: the area around the lake is car-free in the evening." },
-      { t: "19:30", what: "Dinner: phở or bún chả, egg coffee", type: "food" },
+      { t: "18:00", what: "Old Quarter walking street", type: "sight" },
       { t: "21:30", what: "Pack and sleep early", type: "rest" },
     ],
     stay: "Hanoi · Old Quarter (1 night)" },
@@ -439,13 +433,11 @@ const PHOTOS = {
   warmuseum: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/War_Remnants_Museum%2C_HCMC%2C_front.JPG/960px-War_Remnants_Museum%2C_HCMC%2C_front.JPG", "page": "https://commons.wikimedia.org/wiki/File:War_Remnants_Museum,_HCMC,_front.JPG", "by": "Prenn", "lic": "CC BY-SA 3.0"},
   dragonbridge: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/C%E1%BA%A7u_R%E1%BB%93ng.jpg/960px-C%E1%BA%A7u_R%E1%BB%93ng.jpg", "page": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_R%E1%BB%93ng.jpg", "by": "Bùi Thụy Đào Nguyên", "lic": "CC BY-SA 3.0"},
   halong: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Ha_Long_Bay_in_2019.jpg/960px-Ha_Long_Bay_in_2019.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg", "by": "Taewangkorea", "lic": "CC BY-SA 4.0"},
-  nguyenhue: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Nguyen_Hue_Street_2020.jpg/960px-Nguyen_Hue_Street_2020.jpg", "page": "https://commons.wikimedia.org/wiki/File:Nguyen_Hue_Street_2020.jpg", "by": "Timback", "lic": "CC BY-SA 4.0"},
   buivien: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Bui_Vien_Walking_Street_1.jpg/960px-Bui_Vien_Walking_Street_1.jpg", "page": "https://commons.wikimedia.org/wiki/File:Bui_Vien_Walking_Street_1.jpg", "by": "Christophe95", "lic": "CC BY-SA 4.0"},
   mekong: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Ham_Luong_River_from_Ham_Luong_Bridge.jpg/960px-Ham_Luong_River_from_Ham_Luong_Bridge.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ham_Luong_River_from_Ham_Luong_Bridge.jpg", "by": "Magicknight94", "lic": "CC BY-SA 4.0"},
   safaritiger: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/H%E1%BB%95.jpg/960px-H%E1%BB%95.jpg", "page": "https://commons.wikimedia.org/wiki/File:H%E1%BB%95.jpg", "by": "Khoitran1957", "lic": "CC BY-SA 4.0"},
   saobeach: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bai-sao-phu-quoc-tuonglamphotos.jpg/960px-Bai-sao-phu-quoc-tuonglamphotos.jpg", "page": "https://commons.wikimedia.org/wiki/File:Bai-sao-phu-quoc-tuonglamphotos.jpg", "by": "Trantuonglam", "lic": "CC BY-SA 4.0"},
   hoian: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/10549-Hoi-An_%2837621348460%29.jpg/960px-10549-Hoi-An_%2837621348460%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:10549-Hoi-An_(37621348460).jpg", "by": "xiquinhosilva", "lic": "CC BY 2.0"},
-  hoankiem: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Thap_Rua.jpg/960px-Thap_Rua.jpg", "page": "https://commons.wikimedia.org/wiki/File:Thap_Rua.jpg", "by": "Cyril Doussin from London, United Kingdom", "lic": "CC BY-SA 2.0"},
   safarigate: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/PQ_2022%2C_C%C3%B4ng_vi%C3%AAn_hoang_d%C3%A3_%281.C%E1%BB%95ng_ch%C3%A0o_Safari_Ph%C3%BA_Qu%E1%BB%91c%29_%281%29.jpg/960px-PQ_2022%2C_C%C3%B4ng_vi%C3%AAn_hoang_d%C3%A3_%281.C%E1%BB%95ng_ch%C3%A0o_Safari_Ph%C3%BA_Qu%E1%BB%91c%29_%281%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:PQ_2022,_C%C3%B4ng_vi%C3%AAn_hoang_d%C3%A3_(1.C%E1%BB%95ng_ch%C3%A0o_Safari_Ph%C3%BA_Qu%E1%BB%91c)_(1).jpg", "by": "Phương Huy", "lic": "CC BY-SA 4.0"},
   postoffice: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Saigon_Central_Post_Office_%2852681461470%29.jpg/960px-Saigon_Central_Post_Office_%2852681461470%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Saigon_Central_Post_Office_(52681461470).jpg", "by": "Kevin Rutherford", "lic": "CC BY-SA 2.0"},
   trainstreet: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Hanoi_Train_Street_%2820231225b%29_%2853489076293%29.jpg/960px-Hanoi_Train_Street_%2820231225b%29_%2853489076293%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Hanoi_Train_Street_(20231225b)_(53489076293).jpg", "by": "Takeshi Aida from Hong Kong, Hong Kong", "lic": "CC BY-SA 2.0"},
