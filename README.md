@@ -10,3 +10,11 @@ Open `index.html` in a browser for the interactive itinerary:
 - Typical March weather and packing list
 
 To edit the plan, change the `DAYS`, `FLIGHTS` and `CHECKLIST` data at the top of the script in `index.html`.
+
+## Printable itinerary (PDF)
+
+`pdf/Vietnam-Itinerary-March-2027.pdf` is a plain A4 itinerary. To regenerate it after editing `pdf/itinerary.html`:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=pdf/Vietnam-Itinerary-March-2027.pdf pdf/itinerary.html
+```
