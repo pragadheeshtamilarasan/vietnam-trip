@@ -121,6 +121,27 @@
   @media (max-width: 560px) { .day-body { padding-left: 16px; } }
   .day.open .day-body { display: block; }
 
+  .head-thumb { flex: 0 0 76px; height: 52px; border-radius: 10px; object-fit: cover; background: #eee6d6; }
+  @media (max-width: 560px) { .head-thumb { display: none; } }
+  .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 2px 0 16px; }
+  .photos.one { grid-template-columns: 1fr; }
+  .photo { position: relative; margin: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 10; background: #eee6d6; cursor: zoom-in; border: 0; padding: 0; }
+  .photos.one .photo { aspect-ratio: 21 / 9; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+  .photo:hover img { transform: scale(1.04); }
+  .photo figcaption {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 7px; color: #fff; font-size: 12.5px; text-align: left;
+    background: linear-gradient(transparent, rgba(0,0,0,.65));
+  }
+  #lightbox { position: fixed; inset: 0; background: rgba(10,14,12,.9); display: none; z-index: 50;
+              align-items: center; justify-content: center; flex-direction: column; padding: 20px; cursor: zoom-out; }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 100%; max-height: 80vh; border-radius: 10px; }
+  #lightbox p { color: #ddd; font-size: 13px; margin: 10px 0 0; text-align: center; }
+  #lightbox a { color: #ffe08a; }
+  .credits { columns: 2 280px; font-size: 12.5px; color: var(--muted); margin: 0; padding-left: 18px; }
+  .credits li { break-inside: avoid; margin-bottom: 3px; }
+
   ol.items { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
   ol.items li { position: relative; padding: 6px 0 10px 18px; }
   ol.items li::before {
@@ -269,8 +290,14 @@
         <li>Dress code: shoulders and knees covered for temples and some museums.</li>
       </ul>
     </div>
+    <h2 class="section-title">Photo credits</h2>
+    <div class="panel">
+      <ul class="credits" id="credits"></ul>
+      <p class="fine">Photos from Wikimedia Commons, used under the Creative Commons licences linked above. Click a photo in the itinerary to see it larger.</p>
+    </div>
   </section>
 </main>
+<div id="lightbox" role="dialog" aria-label="Photo"></div>
 
 <script>
 const LEGS = {
@@ -291,6 +318,7 @@ const DAYS = [
     stay: "On the plane" },
 
   { n: 1, date: "2027-03-06", leg: "hcm", title: "Arrive & explore District 1",
+    photos: [["postoffice", "Saigon Central Post Office"], ["warmuseum", "War Remnants Museum"], ["nguyenhue", "Nguyen Hue walking street"]],
     items: [
       { t: "06:00", what: "Land at Tan Son Nhat (SGN)", type: "flight" },
       { t: "06:00–09:00", what: "Immigration, eSIM/SIM, Grab to the hotel", type: "move", note: "Ask the hotel for early check-in or a bag drop." },
@@ -303,6 +331,7 @@ const DAYS = [
     stay: "Ho Chi Minh City · District 1 (night 1 of 2)" },
 
   { n: 2, date: "2027-03-07", leg: "hcm", title: "Mekong Delta day trip",
+    photos: [["mekong", "Ham Luong river, Ben Tre · Mekong Delta"], ["buivien", "Bui Vien Walking Street"]],
     items: [
       { t: "07:30", what: "Mekong Delta tour pickup (My Tho / Ben Tre)", type: "move", note: "About 2 hours each way by road." },
       { t: "10:00", what: "Boat on the Mekong, coconut candy workshop, honey farm", type: "sight" },
@@ -314,6 +343,7 @@ const DAYS = [
     stay: "Ho Chi Minh City · District 1 (night 2 of 2)" },
 
   { n: 3, date: "2027-03-08", leg: "pq", title: "Phu Quoc: cable car & Sunset Town",
+    photos: [["honthom", "Hon Thom cable car"], ["honthom2", "Over the islands to Hon Thom"]],
     items: [
       { t: "07:00", what: "Check out, Grab to SGN domestic terminal", type: "move" },
       { t: "≈09:00", what: "Flight Ho Chi Minh City → Phu Quoc (≈1 h)", type: "flight", note: "Target a 9–10 am flight. Not booked yet." },
@@ -326,6 +356,7 @@ const DAYS = [
     stay: "Phu Quoc · near Duong Dong (night 1 of 2)" },
 
   { n: 4, date: "2027-03-09", leg: "pq", title: "Safari, VinWonders & Grand World",
+    photos: [["safarigate", "Vinpearl Safari"], ["safaritiger", "Tigers at the Safari"], ["grandworld", "Grand World"]],
     items: [
       { t: "09:00", what: "Vinpearl Safari", type: "sight", note: "Go early while animals are active. Bus safari + walking zone." },
       { t: "13:00", what: "Lunch", type: "food" },
@@ -336,6 +367,7 @@ const DAYS = [
     stay: "Phu Quoc · near Duong Dong (night 2 of 2)" },
 
   { n: 5, date: "2027-03-10", leg: "pq", title: "Sao Beach, then fly to Da Nang",
+    photos: [["saobeach", "Sao Beach"]],
     items: [
       { t: "08:00", what: "Check out, store luggage", type: "move" },
       { t: "08:30", what: "Sao Beach (Bai Sao)", type: "sight", note: "White sand, calm water. Lunch at a beach shack." },
@@ -346,6 +378,7 @@ const DAYS = [
     stay: "Da Nang (night 1 of 2)" },
 
   { n: 6, date: "2027-03-11", leg: "dn", title: "Ba Na Hills & Dragon Bridge",
+    photos: [["goldenbridge", "Golden Bridge, Ba Na Hills"], ["dragonbridge", "Dragon Bridge, Da Nang"]],
     items: [
       { t: "07:30", what: "Leave for Ba Na Hills (≈1 h)", type: "move" },
       { t: "08:30", what: "Cable car, Golden Bridge, French Village, Fantasy Park", type: "sight", note: "Golden Bridge is best early, before the crowds and fog." },
@@ -356,6 +389,7 @@ const DAYS = [
     stay: "Da Nang (night 2 of 2)" },
 
   { n: 7, date: "2027-03-12", leg: "dn", title: "Coconut forest & Hoi An, fly to Hanoi",
+    photos: [["hoian", "Hoi An Ancient Town"], ["japanesebridge", "Japanese Covered Bridge"]],
     items: [
       { t: "07:30", what: "Check out, take luggage in the car", type: "move" },
       { t: "08:30", what: "Basket-boat ride, Cam Thanh coconut forest", type: "sight" },
@@ -368,6 +402,7 @@ const DAYS = [
     stay: "Hanoi · Old Quarter (1 night)" },
 
   { n: 8, date: "2027-03-13", leg: "hn", title: "Ha Long Bay cruise",
+    photos: [["halong", "Ha Long Bay"]],
     items: [
       { t: "08:00", what: "Cruise shuttle pickup in Hanoi (≈2.5–3 h)", type: "move" },
       { t: "12:00", what: "Board, lunch on deck", type: "food" },
@@ -378,6 +413,7 @@ const DAYS = [
     stay: "On the cruise" },
 
   { n: 9, date: "2027-03-14", leg: "hn", title: "Back to Hanoi: Train Street & Old Quarter",
+    photos: [["trainstreet", "Hanoi Train Street"], ["hoankiem", "Turtle Tower, Hoan Kiem Lake"]],
     items: [
       { t: "06:30", what: "Morning tai chi / cave visit on the cruise", type: "sight" },
       { t: "≈11:00", what: "Disembark, shuttle to Hanoi", type: "move" },
@@ -397,6 +433,28 @@ const DAYS = [
     ],
     stay: "Home" },
 ];
+
+// Photos: Wikimedia Commons, used under their CC licences (credits in the Weather & packing tab).
+const PHOTOS = {
+  warmuseum: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/War_Remnants_Museum%2C_HCMC%2C_front.JPG/960px-War_Remnants_Museum%2C_HCMC%2C_front.JPG", "page": "https://commons.wikimedia.org/wiki/File:War_Remnants_Museum,_HCMC,_front.JPG", "by": "Prenn", "lic": "CC BY-SA 3.0"},
+  dragonbridge: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/C%E1%BA%A7u_R%E1%BB%93ng.jpg/960px-C%E1%BA%A7u_R%E1%BB%93ng.jpg", "page": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_R%E1%BB%93ng.jpg", "by": "Bùi Thụy Đào Nguyên", "lic": "CC BY-SA 3.0"},
+  halong: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Ha_Long_Bay_in_2019.jpg/960px-Ha_Long_Bay_in_2019.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg", "by": "Taewangkorea", "lic": "CC BY-SA 4.0"},
+  nguyenhue: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Nguyen_Hue_Street_2020.jpg/960px-Nguyen_Hue_Street_2020.jpg", "page": "https://commons.wikimedia.org/wiki/File:Nguyen_Hue_Street_2020.jpg", "by": "Timback", "lic": "CC BY-SA 4.0"},
+  buivien: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Bui_Vien_Walking_Street_1.jpg/960px-Bui_Vien_Walking_Street_1.jpg", "page": "https://commons.wikimedia.org/wiki/File:Bui_Vien_Walking_Street_1.jpg", "by": "Christophe95", "lic": "CC BY-SA 4.0"},
+  mekong: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Ham_Luong_River_from_Ham_Luong_Bridge.jpg/960px-Ham_Luong_River_from_Ham_Luong_Bridge.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ham_Luong_River_from_Ham_Luong_Bridge.jpg", "by": "Magicknight94", "lic": "CC BY-SA 4.0"},
+  safaritiger: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/H%E1%BB%95.jpg/960px-H%E1%BB%95.jpg", "page": "https://commons.wikimedia.org/wiki/File:H%E1%BB%95.jpg", "by": "Khoitran1957", "lic": "CC BY-SA 4.0"},
+  saobeach: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Bai-sao-phu-quoc-tuonglamphotos.jpg/960px-Bai-sao-phu-quoc-tuonglamphotos.jpg", "page": "https://commons.wikimedia.org/wiki/File:Bai-sao-phu-quoc-tuonglamphotos.jpg", "by": "Trantuonglam", "lic": "CC BY-SA 4.0"},
+  hoian: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/10549-Hoi-An_%2837621348460%29.jpg/960px-10549-Hoi-An_%2837621348460%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:10549-Hoi-An_(37621348460).jpg", "by": "xiquinhosilva", "lic": "CC BY 2.0"},
+  hoankiem: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Thap_Rua.jpg/960px-Thap_Rua.jpg", "page": "https://commons.wikimedia.org/wiki/File:Thap_Rua.jpg", "by": "Cyril Doussin from London, United Kingdom", "lic": "CC BY-SA 2.0"},
+  safarigate: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/PQ_2022%2C_C%C3%B4ng_vi%C3%AAn_hoang_d%C3%A3_%281.C%E1%BB%95ng_ch%C3%A0o_Safari_Ph%C3%BA_Qu%E1%BB%91c%29_%281%29.jpg/960px-PQ_2022%2C_C%C3%B4ng_vi%C3%AAn_hoang_d%C3%A3_%281.C%E1%BB%95ng_ch%C3%A0o_Safari_Ph%C3%BA_Qu%E1%BB%91c%29_%281%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:PQ_2022,_C%C3%B4ng_vi%C3%AAn_hoang_d%C3%A3_(1.C%E1%BB%95ng_ch%C3%A0o_Safari_Ph%C3%BA_Qu%E1%BB%91c)_(1).jpg", "by": "Phương Huy", "lic": "CC BY-SA 4.0"},
+  postoffice: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Saigon_Central_Post_Office_%2852681461470%29.jpg/960px-Saigon_Central_Post_Office_%2852681461470%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Saigon_Central_Post_Office_(52681461470).jpg", "by": "Kevin Rutherford", "lic": "CC BY-SA 2.0"},
+  trainstreet: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Hanoi_Train_Street_%2820231225b%29_%2853489076293%29.jpg/960px-Hanoi_Train_Street_%2820231225b%29_%2853489076293%29.jpg", "page": "https://commons.wikimedia.org/wiki/File:Hanoi_Train_Street_(20231225b)_(53489076293).jpg", "by": "Takeshi Aida from Hong Kong, Hong Kong", "lic": "CC BY-SA 2.0"},
+  japanesebridge: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/2024_H%E1%BB%99i_An_-_Japanese_Covered_Bridge_%28Ch%C3%B9a_C%E1%BA%A7u%29_after_renovation_-_img_11.jpg/960px-2024_H%E1%BB%99i_An_-_Japanese_Covered_Bridge_%28Ch%C3%B9a_C%E1%BA%A7u%29_after_renovation_-_img_11.jpg", "page": "https://commons.wikimedia.org/wiki/File:2024_H%E1%BB%99i_An_-_Japanese_Covered_Bridge_(Ch%C3%B9a_C%E1%BA%A7u)_after_renovation_-_img_11.jpg", "by": "Chainwit.", "lic": "CC BY 4.0"},
+  grandworld: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/2023-07-30_Grand_World_Ph%C3%BA_Qu%E1%BB%91c_193549.jpg/960px-2023-07-30_Grand_World_Ph%C3%BA_Qu%E1%BB%91c_193549.jpg", "page": "https://commons.wikimedia.org/wiki/File:2023-07-30_Grand_World_Ph%C3%BA_Qu%E1%BB%91c_193549.jpg", "by": "松岡明芳", "lic": "CC BY-SA 4.0"},
+  honthom: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Hon_Thom_Cable_Car_aerial_view_Phu_Quoc_Island_Vietnam.jpg/960px-Hon_Thom_Cable_Car_aerial_view_Phu_Quoc_Island_Vietnam.jpg", "page": "https://commons.wikimedia.org/wiki/File:Hon_Thom_Cable_Car_aerial_view_Phu_Quoc_Island_Vietnam.jpg", "by": "Vivu Vietnam", "lic": "CC BY-SA 4.0"},
+  honthom2: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Cap-treo-hon-thom-3.jpg/960px-Cap-treo-hon-thom-3.jpg", "page": "https://commons.wikimedia.org/wiki/File:Cap-treo-hon-thom-3.jpg", "by": "Vivu Vietnam", "lic": "CC BY-SA 4.0"},
+  goldenbridge: {"src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Golden_Bridge_Vietnam.jpg/960px-Golden_Bridge_Vietnam.jpg", "page": "https://commons.wikimedia.org/wiki/File:Golden_Bridge_Vietnam.jpg", "by": "Deerpeter / Stadsfotos.nl", "lic": "CC BY-SA 4.0"},
+};
 
 const FLIGHTS = [
   { id: "f1", date: "Fri, Mar 5",  route: "Bengaluru → Ho Chi Minh City", time: "23:05 → 06:00", carrier: "VietJet VJ1802" },
@@ -518,10 +576,16 @@ function renderDays() {
             <h2>${esc(d.title)}</h2>
             <div class="meta">${fmtDate(d.date)} · ${leg.name}</div>
           </div>
+          ${d.photos ? `<img class="head-thumb" src="${PHOTOS[d.photos[0][0]].src}" alt="" loading="lazy">` : ""}
           <span class="progress">${doneCount}/${total}</span>
           <span class="chev">▶</span>
         </div>
         <div class="day-body">
+          ${d.photos ? `<div class="photos ${d.photos.length === 1 ? "one" : ""}">${d.photos.map(([k, cap]) => `
+            <figure class="photo" data-photo="${k}" data-cap="${esc(cap)}">
+              <img src="${PHOTOS[k].src}" alt="${esc(cap)}" loading="lazy">
+              <figcaption>${esc(cap)}</figcaption>
+            </figure>`).join("")}</div>` : ""}
           <ol class="items">
             ${d.items.map((it, i) => {
               const key = `${d.n}-${i}`;
@@ -544,6 +608,7 @@ function renderDays() {
   document.getElementById("days").innerHTML = html;
 
   document.querySelectorAll(".day-head").forEach(h => h.addEventListener("click", () => h.parentElement.classList.toggle("open")));
+  document.querySelectorAll(".photo").forEach(f => f.addEventListener("click", () => openPhoto(f.dataset.photo, f.dataset.cap)));
   document.querySelectorAll(".items input").forEach(cb => cb.addEventListener("change", () => {
     done[cb.dataset.key] = cb.checked; store.set("vt-done", done);
     renderDays();
@@ -646,7 +711,24 @@ function renderInfo() {
     </div>`).join("");
 }
 
+// ---------- photos ----------
+const credit = p => `Photo: ${esc(p.by)} · <a href="${p.page}" target="_blank" rel="noopener">${esc(p.lic)}, Wikimedia Commons</a>`;
+function openPhoto(k, cap) {
+  const p = PHOTOS[k], lb = document.getElementById("lightbox");
+  lb.innerHTML = `<img src="${p.src}" alt="${esc(cap)}"><p><b>${esc(cap)}</b><br>${credit(p)}</p>`;
+  lb.classList.add("open");
+}
+document.getElementById("lightbox").addEventListener("click", e => { if (e.target.tagName !== "A") e.currentTarget.classList.remove("open"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("lightbox").classList.remove("open"); });
+function renderCredits() {
+  const caps = {};
+  DAYS.forEach(d => (d.photos || []).forEach(([k, c]) => caps[k] = c));
+  document.getElementById("credits").innerHTML = Object.entries(caps)
+    .map(([k, c]) => `<li><b>${esc(c)}</b>: ${credit(PHOTOS[k])}</li>`).join("");
+}
+
 countdown(); setInterval(countdown, 60000);
+renderCredits();
 renderChips(); renderDays(); renderMap(); renderFlights(); renderChecklist(); renderInfo();
 </script>
 </body>
